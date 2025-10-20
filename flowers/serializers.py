@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Flower, Category, FlowerImage
+from .models import Flower, Category, FlowerImage,Review
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from orders.models import Order
@@ -51,4 +51,17 @@ class SimpleUserSerializer(serializers.ModelSerializer):
 
     def get_current_user_name(self, obj):
         return obj.get_full_name()
+    
+
+
+class ReviewSerializer(serializers.ModelSerializer):
+    user = SimpleUserSerializer(read_only=True)
+    class Meta:
+        model = Review
+        fields = ['id', 'user', 'ratings', 'comment', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'user']
+
+    def create(self, validated_data):
+        flower_id = self.context['flower_id']
+        return Review.objects.create(flower_id=flower_id, **validated_data)
     

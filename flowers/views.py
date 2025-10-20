@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from rest_framework.response import Response
-from .models import Flower,FlowerImage,Category
-from .serializers import FlowerSerializer,FlowerImageSerializer,CategorySerializer
+from .models import Flower,FlowerImage,Category,Review
+from .serializers import FlowerSerializer,FlowerImageSerializer,CategorySerializer,ReviewSerializer
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.permissions import IsAdminUser,IsAuthenticated
 from rest_framework.filters import SearchFilter,OrderingFilter
@@ -17,6 +17,7 @@ from django.core.mail import send_mail
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
 from django.db.models import Count
+from .permissions import IsReviewAuthorOrReadOnly
 
 # Create your views here.
 
@@ -92,6 +93,24 @@ class CategoryViewSet(ModelViewSet):
     queryset = Category.objects.annotate(product_count=Count('flowers')).all()
     serializer_class = CategorySerializer
     permission_classes = [IsAdminOrReadOnly]
+
+
+class ReviewViewSet(ModelViewSet):
+    serializer_class = ReviewSerializer
+    permission_classes = [IsReviewAuthorOrReadOnly]
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+    def perform_update(self, serializer):
+        serializer.save(user=self.request.user)
+
+    def get_queryset(self):
+        return Review.objects.filter(flower_id=self.kwargs.get('flower_pk'))
+    
+    def get_serializer_context(self):
+        return {'flower_id': self.kwargs.get('flower_pk')}
+
 
 
 

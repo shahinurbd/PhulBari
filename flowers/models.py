@@ -1,5 +1,7 @@
 from django.db import models
 from cloudinary.models import CloudinaryField
+from django.conf import settings
+from django.core.validators import MinValueValidator,MaxValueValidator
 
 # Create your models here.
 
@@ -34,4 +36,17 @@ class Flower(models.Model):
 class FlowerImage(models.Model):
     flower = models.ForeignKey(Flower, on_delete=models.CASCADE, related_name='images')
     image = CloudinaryField('image')
+
+
+
+class Review(models.Model):
+    flower = models.ForeignKey(Flower, on_delete=models.CASCADE)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    ratings = models.PositiveIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
+    comment = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Reviewd by {self.user.first_name} on {self.flower.name}"
 

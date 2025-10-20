@@ -1,6 +1,6 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from flowers.views import FlowerViewSet,FlowerImageViewSet,CategoryViewSet
+from flowers.views import FlowerViewSet,FlowerImageViewSet,CategoryViewSet,ReviewViewSet
 from rest_framework_nested import routers
 from orders.views import OrderViewSet, initiate_payment, payment_success,payment_fail,payment_cancel
 from users.views import AddressViewSet, ContactFormView
@@ -16,6 +16,7 @@ router.register('address', AddressViewSet, basename='address')
 
 flower_router = routers.NestedDefaultRouter(router, 'flowers', lookup='flower')
 flower_router.register('images', FlowerImageViewSet, basename='flower-image')
+flower_router.register('reviews', ReviewViewSet, basename='flower-review')
 
 
 urlpatterns = [
